@@ -100,7 +100,6 @@ page = f"""<!DOCTYPE html>
 </head>
 <body>
 <header class="hero">
-  <video class="hero-media" src="assets/hero.mp4" poster="assets/hero_poster.jpg" autoplay muted loop playsinline aria-label="Orbiting 3D view of Mānoa Valley from the Koʻolau crest to the Ala Wai Canal, with the USGS gauges marked"></video>
   <div class="hero-text">
     <p class="kicker">Mānoa Stream, Oʻahu · NREM 662 Watershed Hydrology · Final paper</p>
     <h1>Basin Rainfall and the Mānoa Stream Water Balance</h1>
@@ -192,9 +191,7 @@ page = f"""<!DOCTYPE html>
   <p>Lee, K. (2026). <i>Basin-Mean Gridded Rainfall Reduces the Apparent Groundwater Loss of a GR5J Model for Mānoa Stream, Oʻahu.</i> Final paper, NREM 662 Watershed Hydrology, University of Hawaiʻi at Mānoa. <a href="assets/Lee_2026_Manoa_GR5J.pdf">PDF</a></p>
 </section>
 </main>
-<footer>NREM 662 Watershed Hydrology · University of Hawaiʻi at Mānoa · <a href="https://github.com/{REPO}">Source on GitHub</a>
-  <p class="credit">Banner: Mānoa Valley on 1 m lidar with the modelled 16 August 2026 flood, from <a href="https://karensylee.github.io/MRRpy-HI/">MRRpy-HI</a>. Woodlawn is USGS 16241600, the outlet of this watershed.</p>
-</footer>
+<footer>NREM 662 Watershed Hydrology · University of Hawaiʻi at Mānoa · <a href="https://github.com/{REPO}">Source on GitHub</a></footer>
 </body>
 </html>
 """
