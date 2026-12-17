@@ -1,0 +1,23 @@
+# data and model outputs are not redistributed
+data/
+output/
+
+# drafts and working notes
+paper/
+GOAL_PROMPT.md
+PLAN.md
+paper_v2/CHECKLIST.md
+paper_v2/citation_check/
+code/06_figures.py
+
+# build files
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+paper_v2/main.pdf
+paper_v2/*.aux
+paper_v2/*.bbl
+paper_v2/*.blg
+paper_v2/*.log
+paper_v2/*.out
+paper_v2/*.toc

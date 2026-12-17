@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Basin Rainfall and the Mānoa Stream Water Balance</title>
+<meta name="description" content="A daily GR5J model of Mānoa Stream, Oʻahu, forced with one rain gauge and with HCDP gridded basin rainfall: the gauge overstates basin rain, and the model's groundwater export absorbs the surplus.">
+<link rel="stylesheet" href="style.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Cpath d=%22M16 3C16 3 6 15 6 21a10 10 0 0 0 20 0C26 15 16 3 16 3z%22 fill=%22%231d6fb8%22/%3E%3C/svg%3E">
+</head>
+<body>
+<header class="hero">
+  <video class="hero-media" src="assets/hero.mp4" poster="assets/hero_poster.jpg" autoplay muted loop playsinline aria-label="Orbiting 3D view of Mānoa Valley from the Koʻolau crest to the Ala Wai Canal, with the USGS gauges marked"></video>
+  <div class="hero-text">
+    <p class="kicker">Mānoa Stream, Oʻahu · NREM 662 Watershed Hydrology · Final paper</p>
+    <h1>Basin Rainfall and the Mānoa Stream Water Balance</h1>
+    <p class="lede">A daily GR5J model of Mānoa Stream, run with five rainfall and temperature inputs. The Lyon Arboretum rain gauge sits at the wet head of the valley. Replacing it with the mean of 191 Hawaiʻi Climate Data Portal cells improves the fit and cuts the groundwater loss the model needs to match the stream from 1,904 to 441 mm yr⁻¹.</p>
+    <nav class="toc"><a href="#question">Question</a><a href="#watershed">Watershed</a><a href="#rain">Rainfall</a><a href="#model">Model</a><a href="#fit">Fit</a><a href="#balance">Water balance</a><a href="#limits">Limits</a><a href="#reproduce">Reproduce</a><a href="assets/Lee_2026_Manoa_GR5J.pdf">Paper (PDF)</a></nav>
+  </div>
+</header>
+
+<main>
+<section class="stats"><div class='stat'><div class='v'>11.10 km²</div><div class='l'>watershed above USGS 16241600</div></div><div class='stat'><div class='v'>+54%</div><div class='l'>more rain at the Lyon gauge than the basin mean</div></div><div class='stat'><div class='v'>0.724 → 0.897</div><div class='l'>calibration KGE′, gauge → basin mean</div></div><div class='stat'><div class='v'>1,904 → 441</div><div class='l'>groundwater export the model needs, mm yr⁻¹</div></div><div class='stat'><div class='v'>352</div><div class='l'>mm yr⁻¹ still unexplained with the basin mean</div></div></section>
+
+<section id="question">
+  <h2>The question</h2>
+  <p>Rainfall in Mānoa rises several-fold over a few kilometres, from the urban valley floor to the Koʻolau crest. Lumped rainfall–runoff models are still usually forced with one gauge, and in Mānoa that gauge is at Lyon Arboretum, in the wet upper valley. A model forced with too much rain can match the stream only by removing water, and GR5J removes it through a groundwater exchange term that is easy to read as a real loss.</p>
+  <p>I asked whether basin-mean gridded rainfall, rather than the single gauge, changes the calibrated fit and the groundwater exchange the model needs, and whether what remains is consistent with the energy limit on evapotranspiration.</p>
+</section>
+
+<section id="watershed">
+  <h2>Watershed and data</h2>
+  <p>The watershed above USGS 16241600 at Woodlawn Drive covers 11.10 km², rising from 43 m at the gauge to 934 m on the crest. It is a short, steep valley with a broad, urbanized floor.</p>
+  <figure class="half"><a href="assets/fig1_study_area.png"><img src="assets/fig1_study_area.png" alt="Map of the Mānoa Stream watershed on a shaded 10 m DEM, with HCDP cell centres, the Lyon Arboretum gauge and the USGS gauge" loading="lazy" decoding="async"></a><figcaption>Fig. 1. The watershed on the 10 m DEM. Dots are the 191 HCDP 250 m cells inside it; the square is the Lyon Arboretum gauge, the triangle the stream gauge.</figcaption></figure>
+  <p>Three sources drive the model: HCDP daily gridded rainfall and temperature, the NCEI Lyon Arboretum gauge (gaps filled by the earlier project model's rules) and USGS daily discharge. Discharge from 3 March 2026 is provisional and excluded.</p>
+  <figure class="wide"><a href="assets/fig3_data_availability.png"><img src="assets/fig3_data_availability.png" alt="Daily availability of each model input from 2011 to 2026, coloured by observed, filled, provisional and missing days" loading="lazy" decoding="async"></a><figcaption>Fig. 3. Daily availability of each input, with the warm-up, calibration and validation periods.</figcaption></figure>
+  <p>Mānoa Stream is flashy. Mean daily flow is 2.0 times the median, and a Lyne–Hollick filter attributes 49.3% of the flow to base flow.</p>
+  <figure class="wide"><a href="assets/fig5_baseflow_separation.png"><img src="assets/fig5_baseflow_separation.png" alt="Daily discharge split into baseflow and quickflow for water years 2012 and 2026" loading="lazy" decoding="async"></a><figcaption>Fig. 5. Lyne–Hollick separation for water year 2012 and water year 2026 to 15 August. Storm peaks are clipped at 15 mm d⁻¹.</figcaption></figure>
+</section>
+
+<section id="rain">
+  <h2>One gauge overstates basin rain</h2>
+  <p>Over water years 2013–2025, basin-mean rainfall averaged 2,341 mm yr⁻¹, against 3,009 at the HCDP cell over Lyon and 3,815 at the Lyon gauge. The ordering holds in every year. Across the 191 cells, rainfall ranges from 1,217 to 3,354 mm yr⁻¹, and the Lyon cell is the wettest of them.</p>
+  <figure class="wide"><a href="assets/fig4_rainfall_seasonality.png"><img src="assets/fig4_rainfall_seasonality.png" alt="Bar chart of water-year rainfall for the three sources and line chart of monthly rainfall, PET and runoff" loading="lazy" decoding="async"></a><figcaption>Fig. 4. (a) Water-year rainfall for the Lyon gauge, the HCDP Lyon cell and the HCDP basin mean. (b) Mean monthly rainfall, Hargreaves PET and observed runoff; November–April shaded.</figcaption></figure>
+</section>
+
+<section id="model">
+  <h2>Five ways to force one model</h2>
+  <p>GR5J is a lumped, daily, five-parameter model. Its exchange term adds or removes water at a rate set by X<sub>2</sub>; a negative value exports water out of the catchment. Each run was calibrated on water years 2013–2019 with the Kling–Gupta efficiency (KGE′), from 6 independent starting points, and validated to March 2026. The runs differ only in their inputs.</p>
+  <div class="tablewrap"><table class="runs"><thead><tr><th>Run</th><th>Rainfall</th><th>Temperature for PET</th><th>Purpose</th></tr></thead><tbody>
+  <tr><td>A</td><td>Lyon gauge</td><td>Lyon gauge</td><td>the earlier project model</td></tr>
+  <tr class="hl"><td>B</td><td>HCDP basin mean</td><td>HCDP basin mean</td><td>primary run</td></tr>
+  <tr><td>C</td><td>HCDP cell at Lyon</td><td>HCDP basin mean</td><td>a point versus the basin</td></tr>
+  <tr><td>D</td><td>Lyon gauge</td><td>HCDP basin mean</td><td>the PET source</td></tr>
+  <tr><td>E</td><td>Lyon gauge, assigned to the previous day</td><td>HCDP basin mean</td><td>the gauge's 08:00 reporting time</td></tr>
+  </tbody></table></div>
+  <figure class="wide flow"><a href="assets/fig2_workflow.svg"><img src="assets/fig2_workflow.svg" alt="Workflow from data inputs through processing, forcing configurations, calibration and validation to evaluation" loading="lazy"></a><figcaption>Fig. 2. Workflow from the data inputs to the model evaluation.</figcaption></figure>
+</section>
+
+<section id="fit">
+  <h2>Basin rainfall fits best</h2>
+  <p>Run B reached a calibration KGE′ of 0.897 and an NSE of 0.79, against 0.724 and 0.44 with the gauge. Taking PET from HCDP temperatures barely changed the gauge run (D: 0.727). Shifting the gauge by one day raised its KGE′ to 0.845. Run B follows the storm peaks but drains too fast between storms.</p>
+  <figure class="wide"><a href="assets/fig7_hydrographs_fdc.png"><img src="assets/fig7_hydrographs_fdc.png" alt="Observed and simulated daily discharge for run B in calibration and validation, and flow duration curves for runs A, B and C" loading="lazy" decoding="async"></a><figcaption>Fig. 7. Run B against observed discharge in (a) calibration and (b) validation, with basin-mean rainfall hanging from the top. Flow duration curves for runs A, B and C in (c) calibration and (d) validation.</figcaption></figure>
+  <div class='tablewrap'><table><thead><tr><th>Run</th><th>Forcing</th><th>KGE′</th><th>r</th><th>γ</th><th>β</th><th>NSE</th><th>log NSE</th><th>PBIAS, %</th></tr></thead><tbody><tr class='group'><td colspan='9'>Calibration, WY2013–2019</td></tr><tr class='hl'><td>B</td><td>HCDP basin mean</td><td class='num'>0.897</td><td class='num'>0.897</td><td class='num'>1.00</td><td class='num'>1.00</td><td class='num'>0.79</td><td class='num'>0.60</td><td class='num'>−0.1</td></tr><tr><td>C</td><td>HCDP Lyon cell</td><td class='num'>0.880</td><td class='num'>0.880</td><td class='num'>1.00</td><td class='num'>1.00</td><td class='num'>0.76</td><td class='num'>0.54</td><td class='num'>0.1</td></tr><tr><td>E</td><td>Lyon gauge, shifted 1 day</td><td class='num'>0.845</td><td class='num'>0.845</td><td class='num'>1.00</td><td class='num'>1.00</td><td class='num'>0.69</td><td class='num'>0.70</td><td class='num'>0.1</td></tr><tr><td>D</td><td>Lyon gauge, HCDP PET</td><td class='num'>0.727</td><td class='num'>0.727</td><td class='num'>1.01</td><td class='num'>1.01</td><td class='num'>0.45</td><td class='num'>0.48</td><td class='num'>0.7</td></tr><tr><td>A</td><td>Lyon gauge</td><td class='num'>0.724</td><td class='num'>0.724</td><td class='num'>1.01</td><td class='num'>1.01</td><td class='num'>0.44</td><td class='num'>0.46</td><td class='num'>0.7</td></tr><tr class='group'><td colspan='9'>Validation, Oct 2019–Mar 2026</td></tr><tr class='hl'><td>B</td><td>HCDP basin mean</td><td class='num'>0.615</td><td class='num'>0.867</td><td class='num'>1.33</td><td class='num'>0.86</td><td class='num'>0.66</td><td class='num'>0.17</td><td class='num'>−13.5</td></tr><tr><td>C</td><td>HCDP Lyon cell</td><td class='num'>0.460</td><td class='num'>0.858</td><td class='num'>1.48</td><td class='num'>0.80</td><td class='num'>0.62</td><td class='num'>−0.20</td><td class='num'>−20.3</td></tr><tr><td>E</td><td>Lyon gauge, shifted 1 day</td><td class='num'>0.674</td><td class='num'>0.851</td><td class='num'>1.00</td><td class='num'>1.29</td><td class='num'>0.51</td><td class='num'>0.57</td><td class='num'>29.0</td></tr><tr><td>D</td><td>Lyon gauge, HCDP PET</td><td class='num'>0.604</td><td class='num'>0.629</td><td class='num'>1.10</td><td class='num'>1.09</td><td class='num'>0.06</td><td class='num'>0.58</td><td class='num'>9.4</td></tr><tr><td>A</td><td>Lyon gauge</td><td class='num'>0.603</td><td class='num'>0.626</td><td class='num'>1.11</td><td class='num'>1.08</td><td class='num'>0.06</td><td class='num'>0.56</td><td class='num'>8.0</td></tr></tbody></table></div>
+  <p class="note">All runs lost skill in validation, which was drier. With the split reversed, run B validated at 0.729. GR4J on the same forcing calibrated at 0.895 and validated at 0.669.</p>
+</section>
+
+<section id="balance">
+  <h2>Where the extra rain goes</h2>
+  <p>All runs must reproduce the same observed runoff, 1,061 mm yr⁻¹ in calibration, so extra rainfall reappears as groundwater export. Run B needs 441 mm yr⁻¹; the gauge run needs 1,904, 4.3 times as much. Changing the PET source or the gauge timing changed the fit but not the export.</p>
+  <p>The exchange coefficient itself is not identifiable. Across the 6 starts, X<sub>2</sub> for run B ranged from −3.8 to −0.7 mm d⁻¹ while the export stayed between 437 and 447 mm yr⁻¹. The flux is fixed by the water balance, not by the parameter, so the export mostly records the rainfall surplus rather than a measured groundwater loss.</p>
+  <figure class="wide"><a href="assets/fig6_exchange_budyko.png"><img src="assets/fig6_exchange_budyko.png" alt="Scatter of groundwater export against the exchange coefficient for every calibration start, and a Budyko diagram with Fu curves and the energy limit" loading="lazy" decoding="async"></a><figcaption>Fig. 6. (a) Groundwater export against −X₂ for every calibration start. (b) Budyko space: every run and period lies above the energy limit, so evapotranspiration alone cannot close the balance.</figcaption></figure>
+  <div class='tablewrap'><table><thead><tr><th>Run</th><th>Rainfall</th><th>P</th><th>PET</th><th>Observed Q</th><th>Simulated AE</th><th>Exchange</th><th>P − Q − PET</th></tr></thead><tbody><tr><td>A</td><td>Lyon gauge</td><td class='num'>4,028</td><td class='num'>1,132</td><td class='num'>1,061</td><td class='num'>1,065</td><td class='num'>−1,904</td><td class='num'>1,835</td></tr><tr><td>C</td><td>HCDP Lyon cell</td><td class='num'>3,354</td><td class='num'>1,211</td><td class='num'>1,061</td><td class='num'>1,131</td><td class='num'>−1,187</td><td class='num'>1,081</td></tr><tr class='hl'><td>B</td><td>HCDP basin mean</td><td class='num'>2,624</td><td class='num'>1,211</td><td class='num'>1,061</td><td class='num'>1,138</td><td class='num'>−441</td><td class='num'>352</td></tr></tbody></table></div>
+  <p class="note">Calibration-period means, mm yr⁻¹. Exchange is the GR5J output (negative is export).</p>
+  <p>Even the basin mean leaves 352 mm yr⁻¹ that neither runoff nor Hargreaves PET accounts for. Deep recharge to the basal aquifer, a low PET estimate and residual rainfall error each explain part of it. Priestley–Taylor evapotranspiration from measured radiation at the Lyon Mesonet station ran 14% above Hargreaves PET, which alone would cut the deficit to 187 mm yr⁻¹.</p>
+</section>
+
+<section id="limits">
+  <h2>Limits</h2>
+  <ul class="facts">
+    <li>HCDP is interpolated from station records that include Lyon Arboretum, so the basin mean is not independent of the gauge.</li>
+    <li>The basin mean is an unweighted average of cell centres; boundary cells count as wholly inside.</li>
+    <li>Hargreaves PET is likely low in this humid, advective valley, which inflates the unexplained deficit.</li>
+    <li>KGE′ on untransformed flow weights storm flow; the recessions get little weight.</li>
+    <li>2026 discharge after 3 March 2026 is provisional and was excluded.</li>
+  </ul>
+</section>
+
+<section id="reproduce">
+  <h2>Reproduce</h2>
+  <p>The data are not redistributed here. The code is: every script that downloads, processes and models the data is in <code>code/</code>, numbered in run order. The <a href="https://github.com/karensylee/GR5J-Manoa/blob/main/notebooks/figures.ipynb">figures notebook</a> (<a href="https://nbviewer.org/github/karensylee/GR5J-Manoa/blob/main/notebooks/figures.ipynb">nbviewer</a>) shows how each figure was drawn, saved with its outputs from a run on the original data. All seven model runs reproduce their saved outputs byte for byte from the driver <code>code/04_run_all.sh</code>.</p>
+  <h3>Data sources</h3>
+  <ul class="refs">
+    <li>Hawaiʻi Climate Data Portal, daily 250 m rainfall and temperature (API key required): <a href="https://www.hawaii.edu/climate-data-portal/">hawaii.edu/climate-data-portal</a>.</li>
+    <li>USGS Water Data, daily discharge at 16241600, Mānoa Stream at Woodlawn Drive.</li>
+    <li>NOAA NCEI GHCN-Daily, Lyon Arboretum (USC00516128).</li>
+    <li>USGS 10 m DEM of Oʻahu, delineated in NREM 662 Homework 10.</li>
+  </ul>
+  <h3>Software</h3>
+  <p>airGR 1.7.9 (Coron et al., 2017) in R; grwat for baseflow separation; Python with pandas, matplotlib, shapely and pyproj for processing and figures.</p>
+  <h3>Paper</h3>
+  <p>Lee, K. (2026). <i>Basin-Mean Gridded Rainfall Reduces the Apparent Groundwater Loss of a GR5J Model for Mānoa Stream, Oʻahu.</i> Final paper, NREM 662 Watershed Hydrology, University of Hawaiʻi at Mānoa. <a href="assets/Lee_2026_Manoa_GR5J.pdf">PDF</a></p>
+</section>
+</main>
+<footer>NREM 662 Watershed Hydrology · University of Hawaiʻi at Mānoa · <a href="https://github.com/karensylee/GR5J-Manoa">Source on GitHub</a>
+  <p class="credit">Banner: Mānoa Valley on 1 m lidar with the modelled 16 August 2026 flood, from <a href="https://karensylee.github.io/MRRpy-HI/">MRRpy-HI</a>. Woodlawn is USGS 16241600, the outlet of this watershed.</p>
+</footer>
+</body>
+</html>

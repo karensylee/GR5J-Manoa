@@ -1,0 +1,345 @@
+\documentclass[11pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{mathptmx}
+\usepackage[margin=1in]{geometry}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{float}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{positioning,shapes.arrows,calc,arrows.meta}
+\usepackage[font=small,labelfont=bf,labelsep=period]{caption}
+\captionsetup[figure]{name=Fig.}
+\captionsetup[table]{position=top}
+\usepackage[round,sort]{natbib}
+\setcitestyle{aysep={,}}
+\setlength{\bibsep}{2pt plus 1pt}
+\renewcommand{\bibfont}{\small\raggedright}
+\usepackage[hidelinks]{hyperref}
+\usepackage{url}
+\newcommand{\doi}[1]{\url{https://doi.org/#1}}
+
+\DeclareUnicodeCharacter{02BB}{`}
+\DeclareUnicodeCharacter{2010}{-}
+\DeclareUnicodeCharacter{2011}{-}
+
+\makeatletter
+\renewcommand\@seccntformat[1]{\csname the#1\endcsname\ifnum\pdfstrcmp{#1}{section}=0 .\fi\quad}
+\newcommand{\tablerows}[1]{\@@input #1.tex }
+\makeatother
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\bottomfraction}{0.6}
+\renewcommand{\textfraction}{0.08}
+\renewcommand{\floatpagefraction}{0.6}
+\setcounter{topnumber}{3}
+\setcounter{totalnumber}{4}
+\linespread{1.0}
+\setlength{\parskip}{0.15em}
+
+\graphicspath{{figures/}}
+\input{numbers}
+\newcommand{\KGEp}{KGE$'$}
+\newcommand{\Qobs}{$Q_\mathrm{obs}$}
+\newcommand{\Qsim}{$Q_\mathrm{sim}$}
+\newcommand{\mmyr}{mm\,yr$^{-1}$}
+\newcommand{\mmd}{mm\,d$^{-1}$}
+
+\title{\textbf{Basin-Mean Gridded Rainfall Reduces the Apparent Groundwater Loss of a GR5J Model for Mānoa Stream, Oʻahu}}
+\author{Karen Lee\\[0.3em]
+\small NREM 662 Watershed Hydrology, University of Hawaiʻi at Mānoa, Honolulu, HI 96822, USA}
+\date{17 December 2026}
+
+\begin{document}
+\maketitle
+
+\section*{Abstract}
+\noindent Lumped rainfall--runoff models of steep tropical catchments are usually forced with a single rain gauge, yet how that choice shapes the calibrated water balance remains largely untested in Hawaiʻi. I calibrated the daily GR5J model for the \areaDEM~km$^2$ Mānoa Stream watershed on Oʻahu (USGS 16241600) with five forcing configurations: the Lyon Arboretum gauge, the 250~m Hawaiʻi Climate Data Portal (HCDP) cell at Lyon, the mean of \hcdpCells{} HCDP cells inside the watershed, and two gauge variants that isolate the evapotranspiration source and the reporting time. Lower-valley gauges receive only \gradUHRatio{} to \gradManoaLowRatio{} of Lyon rainfall. Each run was calibrated with the Kling--Gupta efficiency (\KGEp) on water years 2013--2019 from \nStarts{} starting points and validated to March 2026. Basin-mean forcing achieved a calibration \KGEp{} of \kgeBCal{} compared to \kgeACal{} with the gauge, and the groundwater export needed to fit observed flow fell from \wbExchAbsACal{} to \wbExchAbsBCal~\mmyr. The export was stable across starting points (\exportMinB{} to \exportMaxB~\mmyr) even though the exchange coefficient $X_2$ was not. Shifting the gauge by one day raised its \KGEp{} to \kgeECal{} but left the export at \wbExchAbsECal~\mmyr, so the rainfall source, not timing or evapotranspiration input, sets the water balance. Validation \KGEp{} was \kgeBVal{} (\kgeRVal{} with the split reversed). Observed rainfall minus runoff still exceeds Hargreaves potential evapotranspiration by \deficitBCal~\mmyr, so the balance is not closed. Gridded basin rainfall is the more defensible input for small Hawaiian catchments, and GR5J's exchange term mostly absorbs rainfall bias.
+
+\medskip\noindent\textbf{Keywords:} Rainfall--runoff modeling; GR5J; Gridded rainfall; Water balance; Groundwater exchange; Hawaiʻi Climate Data Portal
+
+% ---------------------------------------------------------------------------------------------
+\section{Introduction}
+
+\subsection{Background of the watershed}
+
+Basin rainfall is the largest term in a catchment water balance, and in the Hawaiian Islands it is also the most variable in space. Trade winds lifted over the Koʻolau Range produce rainfall that rises several-fold over a few kilometres from the coast to the crest \citep{giambelluca2013}. In the Ala Wai basin, which includes Mānoa, the upper valley receives more than 3,500~\mmyr{} and the lower basin less than 1,000~\mmyr{} \citep{hdoh2002tmdl}. Rainfall--runoff models are nonetheless usually forced with the nearest or most complete gauge. When that gauge sits at the wet head of a valley, calibration can only fit the observed flow by removing water, and the parameters that do so are easily read as physical when they are not.
+
+Water has shaped each phase of Mānoa's history. The stream drains the leeward Koʻolau Range in Honolulu from headwaters on Puʻu Konahuanui to USGS gauge 16241600 at Woodlawn Drive \citep{aecos2016}. Mānoa was a taro valley in 1792, later farmed by Chinese growers and grazed by dairies \citep{ruppert1997timeline}. Concern over degraded upland forest and water supplies led to forest reserves in the early 1900s \citep{woodcock2003} and, from 1920, to tree planting in upper Mānoa on land that is now Lyon Arboretum \citep{uhnews2018lyon}. The Ala Wai Canal, which receives the stream, was dug in the 1920s to drain the Waikīkī wetlands \citep{hdoh2002tmdl}.
+
+Today the watershed is divided between forest and city, and its channel between flood control and restoration. The Ala Wai watershed is about 46\% forested conservation land and 53\% urban land \citep{hdoh2002tmdl}, and up to 60\% of the middle and lower stream has been reshaped or lined for flood control \citep{aecos2016}. Alongside this channel, loʻi kalo at Ka Papa Loʻi ʻo Kānewai remove suspended sediment from stream water \citep{beebe2016}, and in 2020 the U.S. Army Corps of Engineers dropped the upland detention basins that had drawn much of the community opposition \citep{honore2020alawai}.
+
+Flooding is the leading concern. The October 2004 flash flood swept through the valley and the University campus \citep{bazzell2005}, causing an estimated \$80 million in damage \citep{uhnews2024flood}, and the Woodlawn Drive bridge passes less than a 10-year flood \citep{kumagai2015}. After floods in March and August 2026 \citep{hnn2026march,cervantes2026lala}, the State and City began clearing the channel \citep{hdot2026}, while the Ala Wai flood project remains unresolved \citep{bauer2025alawai}. The stream is also impaired for nutrients, turbidity, dieldrin and chlordane \citep{hdoh2024ir}, and sewage is the cause of its bacterial impairment \citep{kirs2017}. Flood conveyance, habitat, water quality and cultural use therefore pull management in different directions, and each depends on how much of the valley's rain becomes streamflow.
+
+\subsection{Potential unresolved questions}
+
+Three questions remain open for Mānoa. First, how is rainfall partitioned among streamflow, evapotranspiration and deep percolation? No basin-mean rainfall or recharge estimate has been published for the area above Woodlawn Drive, although gridded products exist \citep{giambelluca2013,engott2017}. Nearby evidence points both ways. In the leeward Koʻolau catchment at Kīpapa, 45\% of rainfall went to deep percolation and 27\% to runoff \citep{ekern1983}, and the flow-duration curve of upper Waihī, inside this basin, is consistent with a losing stream \citep{hagedorn2016}. Yet from December 2022 to March 2024 the HCDP Lyon Arboretum station averaged 6.07~\mmd{} \citep{pantaleo2024}, while the NCEI Lyon gauge used here averaged about 9.3~\mmd, a factor of 1.53, so the rainfall itself is uncertain. Second, are large floods becoming more frequent? Daily rainfall extremes on Oʻahu decreased from the 1960s to 2009 \citep{chen2014}, yet the stream flooded twice within five months in 2026. Third, can flood conveyance coexist with stream habitat and water quality \citep{aecos2016,hdoh2024ir}?
+
+I address the first question with a continuous daily model, which Mānoa has lacked. Existing models are event-scale, from post-flood analyses of the 2004 storm to a distributed MIKE~SHE model \citep{kumagai2015}. I built a daily GR5J model and used the forcing as the experimental variable. I asked whether basin-mean gridded rainfall, rather than a single gauge, changes the calibrated fit and the groundwater exchange the model needs, and whether the remaining water balance is consistent with the energy limit on evapotranspiration.
+
+% ---------------------------------------------------------------------------------------------
+\section{Methods}
+
+Fig.~\ref{fig:map} shows the watershed and the data locations, and Fig.~\ref{fig:flow} summarizes the workflow from the data inputs to the model evaluation.
+
+\begin{figure}[!tbp]
+\centering
+\includegraphics[width=0.74\textwidth]{fig1_study_area.pdf}
+\caption{Mānoa Stream watershed above USGS 16241600 on the filled 10~m DEM (hillshaded; terrain outside the watershed is faded). Streams are cells with flow accumulation greater than \streamThreshold{}. Dots mark the centres of the \hcdpCells{} HCDP 250~m cells inside the watershed. The inset locates the watershed on Oʻahu.}
+\label{fig:map}
+\end{figure}
+
+\begin{figure}[!p]
+\centering
+\resizebox{\textwidth}{!}{\input{../code/08_flowchart.tex}}
+\caption{Workflow for data processing, model calibration, validation and evaluation. Counts are days in the model input and days with observed discharge in each period. The five forcing configurations differ only in rainfall source, the temperature (T = Tmin, Tmax) used for Hargreaves PET, or the day assigned to gauge totals.}
+\label{fig:flow}
+\end{figure}
+
+\subsection{Site and data description}
+
+\subsubsection{Study area}
+
+The watershed is a small, steep valley that rises from Honolulu to the Koʻolau crest. It covers \areaDEM~km$^2$ above the gauge (\gaugeLat$^\circ$N, \gaugeLon$^\circ$W, NAD83) and rises from \elevMin~m to \elevMax~m (median \elevMedian~m). The valley opens south to the gauge, with steep side ridges and a broad, urbanized lower floor (Fig.~\ref{fig:map}). Northeast trade winds lifted over the crest produce the orographic gradient described above. Rain falls in every month, and the November--April half-year receives only slightly more than May--October (Section~\ref{sec:rain}).
+
+\subsubsection{Data}
+
+Three data sources drive the model (Fig.~\ref{fig:avail}).
+\begin{itemize}
+\item \textbf{HCDP gridded rainfall and temperature.} The Hawaiʻi Climate Data Portal is the only gridded rainfall product that resolves the Mānoa gradient at basin scale. It serves statewide daily rainfall and daily minimum and maximum air temperature on a 0.0025$^\circ$ (about 250~m) grid \citep{longman2024}. I selected the \hcdpCells{} cells whose centres fall inside the watershed and retrieved each one from \hcdpStart{} to \hcdpEnd{} (\hcdpDays{} days). One day (\hcdpInterpDate) had no record in any cell and was filled by linear interpolation. The API returned no values for hourly queries, so the analysis is daily. The product is not independent of the gauge: \nStationsFive{} station records lie within 5~km of the watershed centroid in its metadata, including \nLyonRecords{} records at Lyon Arboretum.
+\item \textbf{Lyon Arboretum gauge.} NCEI GHCN-Daily station USC00516128 (\lyonElev~m) is the only temperature station inside the watershed and lies \lyonToGauge~km from the stream gauge. Its 24-hour totals end at 08:00 local time. From \recStart{} to \recEnd, P was missing on \missP{} days (\missPpct) and temperature on \missT{} days (\missTpct). Gaps were filled by the earlier project model's rules, fixed before calibration: NCEI multi-day totals were spread over their days, remaining rainfall came from the best-correlated neighbouring gauge scaled to Lyon, and missing temperatures from Honolulu airport plus a monthly offset. In the calibration period, \fillObsCal{} of rainfall days were observed, \fillMDCal{} came from multi-day totals and \fillNbCal{} from neighbours.
+\item \textbf{USGS discharge.} Daily mean discharge at 16241600 was converted from cfs to \mmd{} over the watershed area. Discharge is provisional from \provFrom{} and is excluded.
+\end{itemize}
+
+\begin{figure}[!tbp]
+\centering
+\includegraphics[width=\textwidth]{fig3_data_availability.pdf}
+\caption{Daily availability of each input, 2011--2026, with the warm-up, calibration and validation periods. Gauge rows cover the earlier model's input period (28 April 2011 to 2 March 2026). Each column is one day.}
+\label{fig:avail}
+\end{figure}
+
+\subsubsection{Rainfall characteristics}
+\label{sec:rain}
+
+A single point in the upper valley overstates basin rainfall. Over water years \seasonYears, HCDP basin-mean rainfall averaged \annPB~\mmyr, against \annPC~\mmyr{} at the HCDP Lyon cell and \annPA~\mmyr{} at the Lyon gauge (Table~\ref{tab:char}). The same ordering holds in every water year (Fig.~\ref{fig:rain}a). Across the \hcdpCells{} cells, calibration-period rainfall ranges from \cellPmin{} to \cellPmax~\mmyr, and the Lyon cell is the wettest. On days when both report, HCDP rainfall at the Lyon cell is \lyonCellToGauge{} of the gauge total (\lyonCellCommonP{} against \lyonGaugeCommonP~\mmyr, \lyonCellCommonDays{} days). Their daily correlation rises from \lyonCellGaugeR{} to \lyonCellGaugeRshift{} when each gauge total is assigned to the previous day, consistent with the 08:00 reporting time.
+
+Rainfall and runoff are spread almost evenly through the year, while potential evapotranspiration (PET) is seasonal. Basin-mean rainfall is \wetPB~\mmyr{} in November--April and \dryPB~\mmyr{} in May--October (\wetPshareB{} in the wet half-year), with a maximum in \PmaxMonB{} (\PmaxValB~mm) and a minimum in \PminMonB{} (\PminValB~mm). PET ranges from \PETminVal~mm in \PETminMon{} to \PETmaxVal~mm in \PETmaxMon. Of the observed runoff (\annQobs~\mmyr), \wetQshare{} leaves in November--April, peaking in \QmaxMon{} (Fig.~\ref{fig:rain}b). Mean daily minimum and maximum temperatures over the calibration period are \TminCal{} and \TmaxCal$^\circ$C.
+
+\begin{table}[tbp]
+\centering
+\caption{Mean annual and half-year rainfall, PET and observed runoff (\mmyr), water years \seasonYears. PET is Hargreaves PET from each run's temperature input.}
+\label{tab:char}
+\small
+\begin{tabular}{l r r r r r r}
+\toprule
+Forcing & P & P Nov--Apr & P May--Oct & PET & \Qobs & \Qobs/P \\
+\midrule
+\tablerows{tables/tab_characteristics}
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[!tbp]
+\centering
+\includegraphics[width=\textwidth]{fig4_rainfall_seasonality.pdf}
+\caption{(a) Water-year rainfall for the Lyon gauge (run A), the HCDP Lyon cell (C) and the HCDP basin mean (B), water years \seasonYears. (b) Mean monthly rainfall, Hargreaves PET and observed runoff over the same years. The November--April half-year is shaded.}
+\label{fig:rain}
+\end{figure}
+
+\subsubsection{Streamflow characteristics}
+
+Mānoa Stream is flashy, with short storm peaks over a steady base flow (Fig.~\ref{fig:sep}). From \hwStart{} to \hwEnd{} (\hwDays{} days, \hwMissing{} missing), daily discharge averaged \hwMean~cfs (\hwMeanMM~\mmd), \hwMeanMedianRatio{} times the median of \hwMedian~cfs (\hwMedianMM~\mmd). The interquartile range was \hwQone{} to \hwQthree~cfs, and the extremes \hwMin{} and \hwMax~cfs. A Lyne--Hollick filter (parameter 0.925, three passes; \citealp{samsonov2025grwat}) attributes \bfLH{} of total flow to base flow over the record, \bfLHwyA{} in water year 2012 and \bfLHwyB{} in water year 2026 to 15~August. A Jakeman--Hornberger filter gives a lower \bfJakeman.
+
+\begin{figure}[!tbp]
+\centering
+\includegraphics[width=0.82\textwidth]{fig5_baseflow_separation.pdf}
+\caption{Lyne--Hollick separation of daily discharge at USGS 16241600 into baseflow and quickflow for (a) water year 2012 and (b) water year 2026 to 15 August 2026, which includes provisional data. The axis is cut at 15~\mmd{}, so storm peaks (up to \hwMaxMM~\mmd) are clipped. Recomputed with the Homework 12 settings, which reproduce its baseflow shares.}
+\label{fig:sep}
+\end{figure}
+
+\subsection{Modeling method}
+
+\subsubsection{GR5J model}
+
+GR5J is a lumped, daily, five-parameter conceptual model \citep{pushpalatha2011} developed from GR4J \citep{perrin2003}. Rainfall net of PET fills a production (soil-moisture) store of capacity $X_1$ (mm). Percolation and effective rainfall are routed through a unit hydrograph with time base $X_4$ (d) and a non-linear routing store of capacity $X_3$ (mm). A groundwater exchange term
+\begin{equation}
+F = X_2\left(\frac{R}{X_3} - X_5\right)
+\end{equation}
+adds water to or removes it from the catchment, where $R$ is the routing-store level, $X_2$ (\mmd) is the exchange coefficient and $X_5$ ($-$) the threshold at which the exchange changes sign. Negative values export water. The model was run with airGR 1.7.9 in R \citep{coron2017,coron2026airgr}. PET was computed with the Hargreaves equation \citep{hargreaves1985} through the course script \texttt{hargreavesDay.r} at the basin-centroid latitude (\latPET$^\circ$N).
+
+\subsubsection{Forcing configurations}
+
+Five configurations isolate the effect of each input (Table~\ref{tab:runs}, Fig.~\ref{fig:flow}). Run~A reproduces the earlier project model. Run~B, the primary run, replaces gauge rainfall and temperature with the HCDP basin mean. Run~C uses the HCDP cell at Lyon to separate the effect of a point from that of the product. Run~D keeps the gauge rainfall but takes PET from HCDP temperatures. Run~E further assigns each gauge total to the day before its 08:00 reading. Before using the new code, I reproduced the earlier calibration: with the earlier gauge input, my code returns the earlier \KGEp{} at the earlier parameters and recalibrates to \kgeACal{} (calibration) and \kgeAVal{} (validation).
+
+\begin{table}[tbp]
+\centering
+\caption{Forcing configurations. Check marks indicate the input used. All runs share the model, periods, objective and starting points.}
+\label{tab:runs}
+\small
+\begin{tabular}{l c c c c c c l}
+\toprule
+ & \multicolumn{3}{c}{Rainfall} & \multicolumn{2}{c}{Temperature for PET} & Gauge day & \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-6}
+Run & Gauge & HCDP Lyon cell & HCDP mean & Gauge & HCDP mean & shifted $-$1 d & Role \\
+\midrule
+A & \checkmark & & & \checkmark & & & earlier model \\
+B & & & \checkmark & & \checkmark & & primary \\
+C & & \checkmark & & & \checkmark & & point vs.\ basin \\
+D & \checkmark & & & & \checkmark & & PET source \\
+E & \checkmark & & & & \checkmark & \checkmark & gauge timing \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsubsection{Calibration and validation}
+
+All runs share one split-sample design \citep{klemes1986}, objective and set of starting points. Each run was warmed up from 28~April 2011 to 30~September 2012, calibrated on water years 2013--2019 (\calDays{} days with discharge) and validated from 1~October 2019 to 2~March 2026 (\valDays{} days), with water year 2019 as the validation warm-up. The two halves are of similar length and stop before the provisional discharge. I found parameters with the airGR Michel search, maximizing the modified Kling--Gupta efficiency \citep[\KGEp;][]{kling2012}, from \nStarts{} independent starting sets spanning the plausible range, and kept the best. Running every start shows whether the exchange estimate depends on where the search began. I added two checks for run~B: a reversed split (calibration October 2020 to March 2026, validation water years 2013--2019) and a validation period shortened to 2~March 2024, to test whether the last two years limit the fit. GR4J on run~B forcing and a day-of-year climatology of calibration discharge served as benchmarks.
+
+\subsubsection{Performance evaluation}
+
+I judged each run by its fit and by its water balance. \KGEp{} combines correlation $r$, the ratio of coefficients of variation $\gamma$ and the bias ratio $\beta$:
+\begin{equation}
+\mathrm{KGE}' = 1 - \sqrt{(r-1)^2 + (\gamma-1)^2 + (\beta-1)^2}, \quad
+\gamma = \frac{\sigma_s/\mu_s}{\sigma_o/\mu_o}, \quad \beta = \frac{\mu_s}{\mu_o}.
+\end{equation}
+It was chosen because its components separate timing, variability and bias \citep{gupta2009}. The Nash--Sutcliffe efficiency (NSE) weights high flows \citep{nash1970}, NSE on log flow (offset 0.01~\mmd) weights low flows, and percent bias (PBIAS) measures volume error. Because simulated actual evapotranspiration (AE) cannot exceed PET, the deficit $P - Q_\mathrm{obs} - \mathrm{PET}$ is the least water that must leave by another route, or be overestimated in P, over periods long enough for storage change to be small. In Budyko space, observed $(P-Q)/P$ is compared with the energy limit and with Fu's curve $E/P = 1 + x - (1 + x^\omega)^{1/\omega}$, where $x = \mathrm{PET}/P$, for $\omega$ from 2 to 3 \citep{zhang2004}.
+
+% ---------------------------------------------------------------------------------------------
+\section{Results}
+
+\subsection{DEM}
+
+The DEM-derived watershed matches the USGS drainage area and is short and steep. I delineated it in Homework 10 from a \demCell~m DEM (Fig.~\ref{fig:map}), snapping the pour point \snapOffset~m from the USGS gauge coordinates to the flow-accumulation channel. The resulting area of \areaCells{} cells, \areaDEM~km$^2$, is within \areaDiff{} of the USGS drainage area of \areaUSGSmi~mi$^2$ (\areaUSGS~km$^2$). Elevation ranges from \elevMin{} to \elevMax~m, with a mean of \elevMean~m and a median of \elevMedian~m. The Lyon gauge, at \lyonElev~m, sits below the median elevation but in the upper valley, close to the steep ridges where orographic rainfall is greatest. A flow-accumulation threshold of \streamThreshold{} cells gives \streamKm~km of channels, close to the \nhdKm~km of NHD flowlines in the basin. The steep valley responds fast: the unit-hydrograph time base $X_4$ calibrates to less than one day in every run (Table~\ref{tab:param}).
+
+\subsection{Modeling results}
+
+\subsubsection{Calibrated parameters}
+
+Calibrated parameters differ most in $X_1$ and $X_2$ (Table~\ref{tab:param}). The production store $X_1$ is \XOneB~mm for the basin mean (B) and \XOneA~mm for the gauge (A), or \XOneRatioB{} and \XOneRatioA{} times the GR4J median of 350~mm \citep{perrin2003}. $X_4$ is on airGR's lower bound of 0.5~d for runs A and D. All runs export water ($X_2 < 0$).
+
+The exchange flux is well constrained even though the exchange coefficient $X_2$ is not identifiable. Across the \nStarts{} starts, $X_2$ ranged from \XTwoLoB{} to \XTwoHiB~\mmd{} for run~B and from \XTwoLoE{} to \XTwoHiE~\mmd{} for run~E, with calibration \KGEp{} varying by less than 0.03. Several starts ended with $X_2$ at or near its starting value; the value of \XTwoA~\mmd{} reported for run~A is the starting value of its best start, not an optimum or a bound. In contrast, for run~B the export ranged only from \exportMinB{} to \exportMaxB~\mmyr{} across starts, and for every run the spread was at most \exchSpreadMax~\mmyr{} (Fig.~\ref{fig:exch}a). Run~E's $X_2$ of \XTwoE~\mmd{} is compensated by a large routing store ($X_3 = \XThreeE$~mm) and $X_5 = \XFiveE$, and gives an export within the range of its other starts.
+
+\begin{table}[tbp]
+\centering
+\caption{Calibrated GR5J parameters (water years 2013--2019) and the calibration-period exchange flux (\mmyr; negative is export). The last column gives the range of the exchange flux across the \nStarts{} calibration starts. $^{\dagger}$On the airGR lower bound. GR4J median and 80\% interval from \citet[Table~1]{perrin2003}.}
+\label{tab:param}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{l r r r r r r r}
+\toprule
+Run & $X_1$ (mm) & $X_2$ (\mmd) & $X_3$ (mm) & $X_4$ (d) & $X_5$ ($-$) & Exch. & Exch., all starts \\
+\midrule
+\tablerows{tables/tab_parameters}
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[!tbp]
+\centering
+\includegraphics[width=0.92\textwidth]{fig6_exchange_budyko.pdf}
+\caption{(a) Calibration-period groundwater export against the exchange coefficient $-X_2$ (log axis) for the \nStarts{} calibration starts of each run. (b) Budyko space: observed $(P - Q_\mathrm{obs})/P$ against PET/P for runs A, B and C in calibration (circles) and validation (triangles). Shown with Fu curves for $\omega$ = 2, 2.6 and 3 and the energy limit E = PET. Points in the shaded area imply evapotranspiration above PET.}
+\label{fig:exch}
+\end{figure}
+
+\subsubsection{Simulated versus observed streamflow}
+
+Run~B reproduces storm peaks but drains too fast between storms. It follows the timing and size of peaks in both periods (Fig.~\ref{fig:hydro}a, b), but simulated flow drops below observed flow between storms, most visibly in the drier validation years 2020--2023. The flow duration curves show the same pattern (Fig.~\ref{fig:hydro}c, d). All runs match the high flows. In calibration, run~B falls below observed flow for every flow exceeded on more than \fdcCrossBCal{} of days, and in validation for almost the entire range (beyond \fdcCrossBVal), consistent with its negative validation bias. The gauge run (A) stays closer to the observed low flows in validation (crossing at \fdcCrossAVal), likely because its larger rainfall keeps more water in the routing store between storms.
+
+\begin{figure}[!tbp]
+\centering
+\includegraphics[width=\textwidth]{fig7_hydrographs_fdc.pdf}
+\caption{Observed and simulated daily discharge for run B, (a) calibration and (b) validation, on a log axis, with basin-mean rainfall (inverted bars, right axis). Flow duration curves for runs A, B and C in (c) calibration and (d) validation.}
+\label{fig:hydro}
+\end{figure}
+
+\subsubsection{Efficiency}
+
+Basin-mean forcing gave the highest calibration efficiency (Table~\ref{tab:eff}). Run~B achieved a \KGEp{} of \kgeBCal, an NSE of \nseBCal{} and a PBIAS of \pbiasBCal\%, compared with \kgeCCal{} and \nseCCal{} for the Lyon cell (C) and \kgeACal{} and \nseACal{} for the gauge (A). Taking PET from HCDP temperatures left the gauge result almost unchanged (run D: \kgeDCal). Shifting the gauge day raised its \KGEp{} to \kgeECal{} and its NSE to \nseECal. In calibration, bias and variability were matched in every run ($\beta$ and $\gamma$ within 0.01 of 1), so \KGEp{} was limited by correlation, which was \rBCal{} for B and \rACal{} for A.
+
+All runs lost skill in validation. Run~B kept the highest correlation (\rBVal) and NSE (\nseBVal), but its variability was too high ($\gamma = \gammaBVal$) and its volume too low (PBIAS \pbiasBVal\%), giving a \KGEp{} of \kgeBVal. Across its \nStarts{} starts, run~B's validation \KGEp{} ranged from \kgeValLoB{} to \kgeValHiB, so out-of-sample skill depends more on the start than calibration skill does. Run~E reached the highest validation \KGEp{} (\kgeEVal) but overestimated volume by \pbiasEVal\%. The drop is partly specific to the period: with the split reversed, run~B validated at \kgeRVal{} (NSE \nseRVal), while shortening validation to March 2024 lowered it to \kgeSVal. GR4J on the same forcing calibrated about as well (\gfourCal) and validated better (\gfourVal), and every run exceeded the climatology benchmark (\climKGE) by a wide margin.
+
+\begin{table}[tbp]
+\centering
+\caption{Model efficiency by period. Best values in each column and period are bold: highest for \KGEp, $r$, NSE and log NSE; closest to 1 for $\gamma$ and $\beta$; closest to 0 for PBIAS. Rows are ordered by calibration \KGEp.}
+\label{tab:eff}
+\small
+\begin{tabular}{l r r r r r r r}
+\toprule
+Run & \KGEp & $r$ & $\gamma$ & $\beta$ & NSE & log NSE & PBIAS (\%) \\
+\midrule
+\tablerows{tables/tab_efficiency}
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+\subsubsection{Water balance}
+
+The forcings differ far more in their water balance than in their fit (Table~\ref{tab:wb}). Over the calibration period, the Lyon cell carries \PexcessCB{} more rainfall than the basin mean and the gauge \PexcessAB{} more. Because all runs must reproduce the same observed runoff (\wbQobsBCal~\mmyr), the extra rainfall reappears as groundwater export. Run~B needs \wbExchAbsBCal~\mmyr{} (\wbExchShareBCal{} of P), run~C \wbExchAbsCCal, and run~A \wbExchAbsACal{} (\wbExchShareACal), \exchRatioAB{} times the basin-mean value. The one-day shift (run E) left the export at \wbExchAbsECal~\mmyr{} despite its better fit.
+
+Even the basin mean does not close the balance. Observed $(P-Q)/P$ is \bobsBCal{} for run~B in calibration, above both its PET/P of \bxBCal{} and the Fu value of \bfuBCal{} ($\omega = 2.6$). The Fu curve implies evapotranspiration of \fuEmmBCal~\mmyr, but $P - Q_\mathrm{obs}$ is \obsEmmBCal~\mmyr. Every run and period plots above the energy limit (Fig.~\ref{fig:exch}b), so no $\omega$ reconciles the data. The deficit $P - Q_\mathrm{obs} - \mathrm{PET}$ is \deficitBCal~\mmyr{} for run~B in calibration and \deficitBVal~\mmyr{} in validation, against \deficitACal{} and \deficitAVal~\mmyr{} for the gauge.
+
+\begin{table}[tbp]
+\centering
+\caption{Mean annual water balance (\mmyr) and Budyko indices. AE and exchange are GR5J outputs (negative exchange is export). Deficit is $P - Q_\mathrm{obs} - \mathrm{PET}$. $x$ = PET/P; obs.\ $E/P = (P - Q_\mathrm{obs})/P$; Fu at $\omega = 2.6$.}
+\label{tab:wb}
+\small
+\begin{tabular}{l l r r r r r r r r r r}
+\toprule
+Run & Period & P & PET & \Qobs & \Qsim & AE & Exchange & Deficit & $x$ & obs.\ $E/P$ & Fu \\
+\midrule
+\tablerows{tables/tab_waterbalance}
+\bottomrule
+\end{tabular}
+\end{table}
+
+% ---------------------------------------------------------------------------------------------
+\section{Discussion}
+
+\subsection{Interpretation}
+
+GR5J's exchange term mostly records rainfall bias, not a measured groundwater loss. A point in the wet upper valley overstates basin rainfall by \PexcessCB{} (Lyon cell) to \PexcessAB{} (gauge), and the exchange term is the only route by which GR5J can discard that surplus without changing runoff. Three results support this reading. First, the export scales with the rainfall surplus: it falls from \wbExchAbsACal{} to \wbExchAbsBCal~\mmyr{} as the forcing moves from the gauge to the basin mean. Second, it is insensitive to the PET source (run D) and to timing (run E), which changed the fit but not the balance. Third, the flux is fixed by the water balance while $X_2$ is not identifiable (Fig.~\ref{fig:exch}a), so $X_2$ should not be read physically. The very large $X_1$ in runs A and D is the other half of the same compensation: a deep store lets evapotranspiration approach PET while the exchange removes the rest.
+
+Three explanations fit the \deficitBCal~\mmyr{} that the basin-mean forcing still leaves unexplained in calibration, and these data cannot fully separate them. The first is deep groundwater. Upper Mānoa holds dike-impounded and possibly perched groundwater \citep{takasaki1985}, the flow-duration curve of upper Waihī is consistent with a losing stream \citep{hagedorn2016}, and recharge across Oʻahu averages about 36\% of rainfall, highest along the Koʻolau crest \citep{engott2017}. Water that recharges the deep basal aquifer below the stream \citep{anthony2004} leaves the surface catchment without passing the gauge. Second, Hargreaves PET may be low. At the Lyon Hawaiʻi Mesonet station, Priestley--Taylor evapotranspiration from measured radiation averaged \ptMean~\mmd{} over \ptDays{} days (\ptStart{} to \ptEnd), \ptRatioPctB{} above the basin-mean Hargreaves PET on the same days (\hgMeanB~\mmd). Water use measured at Lyon in 1981--82, 3.3--3.9~\mmd{} \citep{ekern1983}, is likewise 7--25\% above the gauge-based Hargreaves PET of run~A (3.10~\mmd). Scaling PET by the Priestley--Taylor ratio reduces the run~B deficit to \deficitPTBCal~\mmyr{} in calibration and \deficitPTBVal~\mmyr{} in validation. This single-station, 16-month comparison only bounds the effect. Third, basin rainfall may still be high or low where the grid is poorly constrained, because HCDP is interpolated partly from the same Lyon records.
+
+The model's weaknesses follow from its single routing store and from the drier validation years. Base flow at Woodlawn comes from a valley-fill aquifer \citep{anthony2004} and makes up \bfLH{} of total flow by the Lyne--Hollick filter. GR5J has a single small routing store ($X_3 = \XThreeB$~mm for run~B) drained by a continuous export, so its recessions are too steep and its low flows too small (Fig.~\ref{fig:hydro}). Basin-mean rainfall was \wbPBVal~\mmyr{} in validation against \wbPBCal~\mmyr{} in calibration, and in the drier years simulated flow became more variable than observed ($\gamma = \gammaBVal$). The reversed split, which validates on the wetter years, recovered a \KGEp{} of \kgeRVal. GR4J's better validation score (\gfourVal) indicates that GR5J's extra parameter does not add out-of-sample skill here. Distributed models of flashy Hawaiian catchments, including Mānoa, have likewise relied on gridded or radar rainfall to represent such gradients \citep{kumagai2015,fares2014}, although differences in period, objective and model structure preclude a direct comparison of scores.
+
+\subsection{Potential improvement}
+
+Five limitations bound these results, and each has a known direction.
+\begin{itemize}
+\item \textbf{Independence.} HCDP is interpolated from station records that include Lyon Arboretum, so the basin mean is not an independent estimate. Its advantage comes from many stations and a spatial model, not from new information about Lyon. A leave-one-out interpolation without the Lyon records would test this but is not offered by the API.
+\item \textbf{Spatial averaging.} The basin mean is an unweighted average of cell centres, and cells along the boundary are counted as wholly inside. Temperature was not adjusted for elevation beyond the gridded product. Neither effect was quantified, but both are likely small relative to the gauge--basin difference.
+\item \textbf{PET.} Hargreaves PET is likely low in this humid, advective valley (Section~4.1). A radiation-based PET would shrink the deficit and the export, and would leave the ranking of runs B to E unchanged because they share the same PET.
+\item \textbf{Discharge.} Discharge after \provFrom{} is provisional and excluded. Shortening validation to 2024 lowered skill, so the end of the record does not limit the fit, but rating changes during the record were not examined.
+\item \textbf{Calibration.} \KGEp{} on untransformed flow weights storm flow. Calibrating on $\sqrt{Q}$ or $\log Q$, or on a combined criterion, would give the recessions more weight. Multiple starts should be standard for GR5J, given the flat ridge in $X_2$.
+\end{itemize}
+
+\subsection{Future direction}
+
+Future work should measure each part of the deficit directly and give the model a slow groundwater store. A rain gauge on the upper ridges, where the grid is least constrained, would test basin rainfall. A year of eddy-covariance or radiation-based evapotranspiration would replace Hargreaves PET. Discharge records from the Mānoa tunnels and springs would measure the deep loss \citep{takasaki1985}, and the USGS recharge grid \citep{engott2017} would provide a prior for the export term. GR6J in airGR \citep{coron2026airgr}, which adds a slow store, could represent the valley-fill aquifer that sustains base flow.
+
+These steps matter for management. Base flow across Hawaiʻi has declined \citep{bassiouni2013}, and in two Oʻahu watersheds extreme low flows are projected to fall by up to 60\% by 2071--2100 \citep{leta2018}. Flood questions, the second unresolved question, need an hourly model. Hourly gauge and radar rainfall now exist for the islands \citep{huang2022}, but HCDP did not serve hourly values for this study. A Mānoa model that closes its water balance with basin rainfall and measured evapotranspiration would give flood control, restoration and water-quality planning a common accounting of where the valley's rain goes.
+
+% ---------------------------------------------------------------------------------------------
+\section{Conclusion}
+
+Basin-mean gridded rainfall improved the fit of a daily GR5J model for Mānoa Stream and cut the groundwater export it needed, relative to a single gauge in the wet upper valley. Basin-mean HCDP forcing achieved a calibration \KGEp{} of \kgeBCal{} and an NSE of \nseBCal, against \kgeACal{} and \nseACal{} with the Lyon gauge. The groundwater export the model needed fell from \wbExchAbsACal{} to \wbExchAbsBCal~\mmyr. The comparison isolated the cause: changing the PET source or the gauge timing altered the fit but not the export, and the export was stable across calibration starts while $X_2$ was not. The exchange term therefore records mainly the rainfall surplus of the forcing rather than a measured groundwater loss.
+
+The water balance remains open. Observed rainfall minus runoff exceeds Hargreaves PET by \deficitBCal~\mmyr{} even with the basin mean. Deep percolation to the basal aquifer, a low PET estimate and residual rainfall error each explain part of it, and a radiation-based PET alone reduces it to \deficitPTBCal~\mmyr. For small Hawaiian catchments with steep rainfall gradients, gridded basin rainfall is the more defensible model input, and the exchange parameters of lumped models should be interpreted only after the forcing has been tested in this way.
+
+% ---------------------------------------------------------------------------------------------
+\section*{Declaration of generative AI and AI-assisted technologies}
+During the preparation of this work I used Claude (Anthropic) to assist in coding, analysis and drafting the manuscript. After using this tool, I reviewed and edited the content as needed and take full responsibility for the content of the report.
+
+\section*{Data availability}
+HCDP gridded rainfall and temperature and Hawaiʻi Mesonet data were obtained through the Hawaiʻi Climate Data Portal API (\url{https://www.hawaii.edu/climate-data-portal/}); an API key is required. Daily discharge for USGS 16241600 is public through the USGS Water Data API. Lyon Arboretum gauge data are from NCEI GHCN-Daily (station USC00516128). The code and a notebook that reproduces the figures are at \url{https://github.com/karensylee/GR5J-Manoa}; the processed data are not redistributed.
+
+\bibliographystyle{apa-natbib}
+\bibliography{refs}
+
+\end{document}

@@ -1,0 +1,86 @@
+% Workflow flow chart (Fig. 2), \input by paper_v2/main.tex. Counts are macros from numbers.tex.
+% Needs: tikz with positioning, shapes.arrows, calc; xcolor.
+\definecolor{fcIn}{HTML}{3E6FB0}\definecolor{fcPr}{HTML}{D9822B}\definecolor{fcCf}{HTML}{7A7A7A}
+\definecolor{fcCa}{HTML}{B03A2E}\definecolor{fcVa}{HTML}{3E8E41}\definecolor{fcEv}{HTML}{7B4FA0}
+\begin{tikzpicture}[x=1cm, y=1cm, font=\footnotesize,
+  stage/.style={draw=#1, dashed, rounded corners=6pt, fill=#1!7, line width=0.7pt},
+  stagelab/.style={anchor=north west, font=\footnotesize\bfseries, text=#1!80!black},
+  box/.style={draw=#1, rounded corners=3pt, fill=white, line width=0.6pt, align=center, inner sep=2pt},
+  card/.style={draw=#1, rounded corners=3pt, fill=white, line width=0.6pt, align=left, inner sep=3pt, anchor=north},
+  barrow/.style={single arrow, draw=none, fill=gray!55, minimum height=0.62cm, minimum width=0.95cm,
+                 single arrow head extend=0.16cm, rotate=-90, inner sep=0pt}]
+
+% ---- DATA INPUTS
+\draw[stage=fcIn] (0,0) rectangle (16,-2.35);
+\node[stagelab=fcIn] at (0.1,-0.05) {DATA INPUTS};
+\foreach \x/\t in {1.65/{HW10 10 m DEM\\and watershed\\(\areaDEM~km$^2$)},
+                   4.83/{USGS 16241600\\daily discharge\\(\hwDays{} days)},
+                   8.0/{NCEI Lyon gauge\\daily P, Tmin, Tmax\\(USC00516128)},
+                   11.17/{HCDP 250 m grid\\daily P, Tmin, Tmax\\(\hcdpCells{} cells)},
+                   14.35/{Course script\\\texttt{hargreavesDay.r}\\(Hargreaves PET)}}
+  \node[box=fcIn, text width=2.75cm, minimum height=1.25cm, fill=fcIn!12] at (\x,-1.35) {\t};
+
+\node[barrow] at (8,-2.73) {};
+
+% ---- DATA PROCESSING
+\draw[stage=fcPr] (0,-3.1) rectangle (16,-5.05);
+\node[stagelab=fcPr] at (0.1,-3.15) {DATA PROCESSING};
+\foreach \i/\t in {0/{Watershed\\delineation},1/{Grid cell\\selection},2/{Basin\\averaging},
+                   3/{Gauge gap\\filling},4/{cfs $\rightarrow$\\mm d$^{-1}$},5/{Hargreaves\\PET},6/{Baseflow\\separation}}
+  \node[box=fcPr, text width=1.82cm, minimum height=0.95cm, fill=fcPr!15] at (1.2+\i*2.266,-4.2) {\t};
+
+% ---- funnel with counts
+\fill[gray!45] (2.2,-5.22) -- (13.8,-5.22) -- (10.4,-6.42) -- (5.6,-6.42) -- cycle;
+\node[align=center, font=\scriptsize\bfseries] at (8,-5.8)
+  {\inputDays{} daily model inputs (\inputStart{} to \inputEnd)\\[1pt]
+   Calibration: \calDays{} days with $Q_\mathrm{obs}$ \quad Validation: \valDays{} days with $Q_\mathrm{obs}$};
+
+% ---- FORCING CONFIGURATIONS
+\draw[stage=fcCf] (0,-6.6) rectangle (16,-9.95);
+\node[stagelab=fcCf] at (0.1,-6.65) {FORCING CONFIGURATIONS};
+\foreach \x/\c/\h/\p/\e/\q in {
+  1.65/A/{Lyon gauge}/{Lyon gauge, gap-filled}/{Lyon gauge T}/{earlier project model},
+  4.83/B/{HCDP basin mean}/{mean of \hcdpCells{} cells}/{HCDP basin T}/{primary run},
+  8.0/C/{HCDP Lyon cell}/{one cell at Lyon}/{HCDP basin T}/{point vs.\ basin mean},
+  11.17/D/{Gauge P, HCDP PET}/{Lyon gauge, gap-filled}/{HCDP basin T}/{isolates PET source},
+  14.35/E/{Gauge P shifted 1 d}/{gauge total to day before}/{HCDP basin T}/{isolates gauge timing}}
+  {\draw[draw=fcCf, rounded corners=3pt, fill=white, line width=0.6pt] (\x-1.45,-7.05) rectangle (\x+1.45,-9.75);
+   \node[align=center, anchor=north, inner sep=1pt] at (\x,-7.1) {{\normalsize\bfseries \c}\\{\scriptsize(\h)}};
+   \node[align=left, anchor=north west, text width=2.75cm, inner sep=1pt, font=\scriptsize] at (\x-1.4,-7.85)
+     {\textbullet~P: \p\\ \textbullet~PET: \e\\[3pt] {\itshape \q}};}
+
+\node[barrow] at (8,-10.33) {};
+
+% ---- model
+\node[draw=black, fill=gray!15, rounded corners=3pt, minimum width=16cm, minimum height=0.6cm,
+      font=\small\bfseries] at (8,-11.0) {GR5J daily lumped model (airGR 1.7.9): $X_1$ to $X_5$};
+\draw[-{Latex[length=2.2mm]}, line width=0.9pt] (3.9,-11.3) -- (3.9,-11.75);
+\draw[-{Latex[length=2.2mm]}, line width=0.9pt] (12.1,-11.3) -- (12.1,-11.75);
+
+% ---- CALIBRATION and VALIDATION
+\draw[stage=fcCa] (0,-11.8) rectangle (7.8,-14.45);
+\node[stagelab=fcCa] at (0.1,-11.85) {CALIBRATION};
+\node[box=fcCa, fill=fcCa!10, align=left, text width=7.1cm, anchor=north] at (3.9,-12.3)
+  {\textbullet~Warm-up 28 Apr 2011 to 30 Sep 2012\\
+   \textbullet~Water years 2013--2019 (\calDays{} days)\\
+   \textbullet~Michel search, objective KGE$'$\\
+   \textbullet~\nStarts{} independent starting points per run\\
+   \textbullet~Exchange flux and $X_2$ recorded for every start};
+\draw[stage=fcVa] (8.2,-11.8) rectangle (16,-14.45);
+\node[stagelab=fcVa] at (8.3,-11.85) {VALIDATION};
+\node[box=fcVa, fill=fcVa!10, align=left, text width=7.1cm, anchor=north] at (12.1,-12.3)
+  {\textbullet~Split sample: Oct 2019 to Mar 2026 (\valDays{} days)\\
+   \textbullet~Reversed split: calibrate 2020--26, validate 2013--19\\
+   \textbullet~Validation shortened to 2 Mar 2024\\
+   \textbullet~Benchmarks: GR4J and day-of-year climatology\\
+   \textbullet~Provisional discharge after 2 Mar 2026 excluded};
+\draw[-{Latex[length=2.5mm]}, line width=1.1pt, fcCa] (7.85,-13.15) -- node[above, font=\scriptsize, text=black] {} (8.15,-13.15);
+
+\node[barrow] at (8,-14.83) {};
+
+% ---- EVALUATION
+\draw[stage=fcEv] (0,-15.2) rectangle (16,-16.25);
+\node[font=\normalsize\bfseries, text=fcEv!70!black] at (8,-15.5) {MODEL EVALUATION};
+\node[font=\footnotesize] at (8,-15.93)
+  {KGE$'$ ($r$, $\gamma$, $\beta$) \quad NSE \quad log NSE \quad PBIAS \quad water balance \quad Budyko and Fu check \quad flow duration curves};
+\end{tikzpicture}
